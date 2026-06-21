@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Privacy Shield</title>
+  <style>
+    :root {
+      /* Core Theme */
+      --bg: #080c12;
+      --surface: #0d1420;
+      --surface2: #111c2e;
+      --border: #1a2d47;
+      --border-glow: #1e3a5f;
+      
+      /* Colors */
+      --cyan: #00d4ff;
+      --low: #00ff88;     /* Replaces var(--green) for consistency */
+      --medium: #ffaa00;  /* Replaces var(--amber) */
+      --high: #ff3355;    /* Replaces var(--red) */
+      
+      /* Typography */
+      --text: #c8dff0;
+      --text-dim: #5a7a9a;
+      --radius: 6px;
+      --font-mono: "Fira Code", Consolas, monospace;
+      --font-ui: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 380px;
+      max-height: 600px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    body::-webkit-scrollbar { width: 6px; }
+    body::-webkit-scrollbar-track { background: var(--bg); }
+    body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    /* Scanline Overlay */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.08) 3px, rgba(0,0,0,0.08) 4px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Header */
+    .ps-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0a1525 0%, #0d1c35 100%);
+      position: relative;
+      z-index: 5;
+    }
+    .ps-header::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: headerGlow 3s ease-in-out infinite;
+    }
+    @keyframes headerGlow { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    .ps-logo { width: 32px; height: 32px; flex-shrink: 0; }
+    .ps-logo svg { width: 100%; height: 100%; }
+
+    .ps-title-group { flex: 1; }
+    .ps-title { font-family: var(--font-mono); font-size: 15px; color: var(--cyan); letter-spacing: 0.08em; text-transform: uppercase; font-weight: bold; }
+    .ps-subtitle { font-size: 10px; color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; }
+
+    .ps-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--low); box-shadow: 0 0 6px var(--low); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* Container & Loading */
+    #info { overflow-y: auto; position: relative; z-index: 5; }
+    .ps-loading { padding: 32px 16px; text-align: center; color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; }
+    .ps-loading::before { content: '> '; color: var(--cyan); }
+    .ps-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Domain Bar */
+    .ps-domain-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .ps-domain-icon { color: var(--cyan); font-size: 14px; }
+    .ps-domain-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+    .ps-domain-value { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); user-select: text; word-break: break-all; }
+
+    /* Risk Banner */
+    .ps-risk-banner { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: all 0.3s ease; }
+    .ps-risk-banner.low { border-color: rgba(0, 255, 136, 0.4); box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.05); }
+    .ps-risk-banner.medium { border-color: rgba(255, 170, 0, 0.4); box-shadow: inset 0 0 20px rgba(255, 170, 0, 0.05); }
+    .ps-risk-banner.high { border-color: rgba(255, 51, 85, 0.4); box-shadow: inset 0 0 20px rgba(255, 51, 85, 0.05); }
+
+    .ps-risk-ring { width: 44px; height: 44px; position: relative; flex-shrink: 0; }
+    .ps-risk-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ps-risk-ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: bold; color: var(--text); }
+
+    .ps-risk-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .ps-risk-title { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+    .ps-risk-value { font-size: 16px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; }
+    .ps-risk-banner.low .ps-risk-value { color: var(--low); }
+    .ps-risk-banner.medium .ps-risk-value { color: var(--medium); }
+    .ps-risk-banner.high .ps-risk-value { color: var(--high); }
+    .ps-risk-score { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+
+    /* General Cards */
+    .ps-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: border-color 0.25s ease; }
+    .ps-card:hover { border-color: var(--border-glow); }
+    .ps-card-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface2); cursor: pointer; user-select: none; border-bottom: 1px solid var(--border); transition: background 0.2s ease; }
+    .ps-card-header:hover { background: #152238; }
+    .ps-card-title { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text); }
+    .ps-card-title-icon { color: var(--cyan); font-size: 12px; }
+    .ps-chevron { font-size: 10px; color: var(--text-dim); transition: transform 0.3s ease; }
+    .ps-card.collapsed .ps-chevron { transform: rotate(-90deg); }
+    .ps-card.collapsed .ps-card-body { display: none; }
+    .ps-card-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Badges */
+    .ps-badge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono); border: 1px solid transparent; }
+    .ps-badge.low { color: var(--low); background: rgba(0, 255, 136, 0.1); border-color: rgba(0, 255, 136, 0.2); }
+    .ps-badge.medium { color: var(--medium); background: rgba(255, 170, 0, 0.1); border-color: rgba(255, 170, 0, 0.2); }
+    .ps-badge.high { color: var(--high); background: rgba(255, 51, 85, 0.1); border-color: rgba(255, 51, 85, 0.2); }
+
+    /* Stat Rows (Meters) */
+    .ps-stat-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+    .ps-stat-label { width: 85px; color: var(--text-dim); }
+    .ps-stat-bar-wrap { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; margin: 0 10px; overflow: hidden; }
+    .ps-stat-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease-out; }
+    .ps-stat-value { width: 30px; text-align: right; font-family: var(--font-mono); font-size: 10px; color: var(--text); }
+
+    /* Fingerprinting Grid */
+    .ps-fp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .ps-fp-cell { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 4px; transition: all 0.2s ease; }
+    .ps-fp-cell.active { background: rgba(0, 212, 255, 0.05); border-color: var(--cyan); box-shadow: inset 0 0 8px rgba(0, 212, 255, 0.1); }
+    .ps-fp-cell-name { font-size: 10px; color: var(--text-dim); }
+    .ps-fp-cell.active .ps-fp-cell-name { color: var(--cyan); }
+    .ps-fp-cell-val { font-family: var(--font-mono); font-size: 10px; color: var(--text); }
+    .ps-fp-cell.active .ps-fp-cell-val { font-weight: bold; color: #fff; }
+
+    /* Chips & Ecosystems */
+    .ps-chip-row, .ps-eco-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .ps-chip { padding: 3px 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; font-size: 10px; color: var(--text); }
+    .ps-chip-none { font-size: 10px; color: var(--text-dim); font-style: italic; }
+    
+    .ps-eco-badge { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; border: 1px solid transparent; }
+    .ps-eco-badge.google { color: #4285F4; background: rgba(66, 133, 244, 0.1); border-color: rgba(66, 133, 244, 0.3); }
+    .ps-eco-badge.meta { color: #1877F2; background: rgba(24, 119, 242, 0.1); border-color: rgba(24, 119, 242, 0.3); }
+    .ps-eco-badge.amazon { color: #FF9900; background: rgba(255, 153, 0, 0.1); border-color: rgba(255, 153, 0, 0.3); }
+    .ps-eco-badge.doubleclick { color: #0F9D58; background: rgba(15, 157, 88, 0.1); border-color: rgba(15, 157, 88, 0.3); }
+    .ps-eco-badge.unknown { color: var(--text); background: var(--surface2); border-color: var(--border); }
+
+    /* Tracker Relationships */
+    .ps-relation-list { display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; padding-right: 4px; }
+    .ps-relation-list::-webkit-scrollbar { width: 4px; }
+    .ps-relation-list::-webkit-scrollbar-thumb { background: var(--border-glow); border-radius: 2px; }
+    .ps-relation-item { font-family: var(--font-mono); font-size: 9px; padding: 6px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--text-dim); color: var(--text); word-break: break-all; }
+
+    /* Centrality List */
+    .ps-centrality-list { display: flex; flex-direction: column; gap: 6px; }
+    .ps-centrality-row { display: flex; align-items: center; font-size: 10px; }
+    .ps-centrality-name { width: 110px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ps-centrality-bar-wrap { flex: 1; height: 4px; background: rgba(255,255,255,0.05); margin: 0 8px; border-radius: 2px; }
+    .ps-centrality-bar { height: 100%; background: var(--cyan); border-radius: 2px; }
+    .ps-centrality-score { width: 20px; text-align: right; font-family: var(--font-mono); color: var(--cyan); font-weight: bold; }
+
+    /* Footer */
+    .ps-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 5; background: var(--bg); }
+    .ps-footer-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+    .ps-footer-count { font-family: var(--font-mono); color: var(--cyan); font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="ps-header">
+    <div class="ps-logo">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2L4 7v9c0 6.6 5.1 12.8 12 14 6.9-1.2 12-7.4 12-14V7L16 2z" stroke="#00d4ff" stroke-width="1.5" fill="rgba(0,212,255,0.08)"/>
+        <path d="M11 16l3.5 3.5L21 12" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="ps-title-group">
+      <div class="ps-title">Privacy Shield</div>
+      <div class="ps-subtitle">Telemetry Observer v2.0</div>
+    </div>
+    <div class="ps-status-dot"></div>
+  </div>
+  <div id="info">
+    <div class="ps-loading">Initializing telemetry scan...</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
