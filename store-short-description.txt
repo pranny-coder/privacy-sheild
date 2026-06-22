@@ -1,0 +1,1 @@
+Professional browser privacy dashboard. Block trackers, simulate network graphs, analyze cookies, and assess risks locally with on-device AI.

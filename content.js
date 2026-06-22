@@ -41,11 +41,9 @@ window.addEventListener("message", (event) => {
 
         ) {
 
-            chrome.storage.local.set({
-
-                fingerprintSignals:
-                    event.data.signals
-
+            chrome.runtime.sendMessage({
+                type: "REPORT_FINGERPRINT_SIGNALS",
+                signals: event.data.signals
             });
 
         }

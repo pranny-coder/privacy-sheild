@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  
+  "name": "Privacy Shield",
+  "version": "2.0",
+  "description": "Professional browser privacy observability and intelligence platform",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "privacyshield@antigravity.security",
+      "strict_min_version": "109.0"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "permissions": [
+    "storage",
+    "webRequest",
+    "cookies",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback"
+  ],
+
+  "host_permissions": [
+    "<all_urls>"
+  ],
+
+  "background": {
+    "scripts": [
+      "browserCompat.js",
+      "cookieInspector.js",
+      "trackerHeatmap.js",
+      "privacyHistory.js",
+      "blockingEngine.js",
+      "mlRiskEngine.js",
+      "privacyDatabase.js",
+      "comparisonEngine.js",
+      "background.js"
+    ]
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "browserCompat.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject.js",
+        "jspdf.umd.min.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}
